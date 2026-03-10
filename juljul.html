@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juli espera a Milo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --barbie-pink: #ff69b4;
+            --hot-pink: #ff1493;
+            --soft-pink: #ffe4f1;
+            --white: #ffffff;
+            --red-heart: #ff4d4d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0f6 0%, #ffc1e3 100%);
+            background-attachment: fixed;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Container für fliegende Herzen und Bilder */
+        #animationContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1; /* Hinter den Texten, vor dem Hintergrund */
+        }
+
+        .floating-heart, .floating-image {
+            position: absolute;
+            bottom: -120px;
+            animation: floatUp linear forwards;
+        }
+
+        .floating-heart { color: var(--red-heart); opacity: 0.8; z-index: 1; }
+        .floating-image {
+            width: 90px; height: 90px; object-fit: cover;
+            border-radius: 12px; border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3); z-index: 2;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(-125vh) rotate(15deg); opacity: 0; }
+        }
+
+        /* Flugzeug-Ladebalken */
+        .flight-path {
+            width: 90%;
+            max-width: 600px;
+            margin: 40px 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 15px 40px;
+            border-radius: 50px;
+            z-index: 10;
+        }
+
+        .flag-img {
+            width: 50px;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .progress-track {
+            flex-grow: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            margin: 0 15px;
+            position: relative;
+            border-radius: 2px;
+        }
+
+        #plane {
+            position: absolute;
+            width: 70px;
+            top: -30px;
+            left: 0%;
+            transform: translateX(-50%);
+            transition: left 1s linear;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--hot-pink);
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            text-shadow: 2px 2px 0px var(--white);
+            margin: 10px 0 30px;
+            z-index: 10;
+        }
+
+        /* Barbie-Uhr Style */
+        .barbie-clock {
+            background: white;
+            border: 4px solid var(--barbie-pink);
+            border-radius: 30px;
+            padding: 15px 20px;
+            display: flex;
+            gap: 15px;
+            box-shadow: 0 8px 0px var(--hot-pink);
+            margin-bottom: 40px;
+            z-index: 10;
+        }
+
+        .unit { text-align: center; }
+        .val { 
+            display: block;
+            font-family: 'Pacifico', cursive; 
+            font-size: 1.8rem; 
+            color: var(--hot-pink);
+            line-height: 1;
+        }
+        .lab { font-size: 0.7rem; font-weight: bold; color: var(--barbie-pink); text-transform: uppercase; }
+
+        /* Kalender Grid */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 900px;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .door-container { aspect-ratio: 1/1; perspective: 1000px; }
+        .door {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d; transition: transform 0.8s;
+            cursor: pointer;
+        }
+        .door.open { transform: rotateY(-145deg); }
+
+        .front, .back {
+            position: absolute; width: 100%; height: 100%;
+            backface-visibility: hidden; border-radius: 15px;
+            border: 3px solid white; display: flex; align-items: center; justify-content: center;
+        }
+
+        .front {
+            background: linear-gradient(145deg, var(--barbie-pink), var(--hot-pink));
+            color: white;
+            font-family: 'Pacifico', cursive;
+            font-size: 1rem;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .back { background: white; transform: rotateY(180deg); padding: 8px; }
+        .back img { width: 100%; height: 100%; object-fit: contain; }
+
+        @media (max-width: 650px) {
+            .calendar-grid { grid-template-columns: repeat(3, 1fr); }
+            .barbie-clock { gap: 10px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="animationContainer"></div>
+
+    <div class="flight-path">
+        <img src="Flagge_Deutschland.jpg" class="flag-img" alt="DE">
+        <div class="progress-track">
+            <img src="ChatGPT Image 25. Feb. 2026, 13_09_44.png" id="plane" alt="Plane">
+        </div>
+        <img src="Flag_of_Colombia.svg.png" class="flag-img" alt="CO">
+    </div>
+
+    <h1>Juli espera a Milo</h1>
+
+    <div class="barbie-clock" id="clock">
+        <div class="unit"><span class="val" id="d">00</span><span class="lab">Días</span></div>
+        <div class="unit"><span class="val" id="h">00</span><span class="lab">Horas</span></div>
+        <div class="unit"><span class="val" id="m">00</span><span class="lab">Min</span></div>
+        <div class="unit"><span class="val" id="s">00</span><span class="lab">Seg</span></div>
+    </div>
+
+    <div class="calendar-grid" id="grid"></div>
+
+    <script>
+        // --- ANIMATIONEN (HERZEN & BILDER) ---
+        const floatingPics = Array.from({length: 17}, (_, i) => `Fotos 1 (${i + 1}).jpeg`);
+        const animContainer = document.getElementById('animationContainer');
+
+        function createFloatingElement(type) {
+            let el;
+            if (type === 'image') {
+                el = document.createElement('img');
+                el.src = floatingPics[Math.floor(Math.random() * floatingPics.length)];
+                el.className = 'floating-image';
+            } else {
+                const hearts = ['❤', '💕', '💖', '✨', '🌸'];
+                el = document.createElement('div');
+                el.className = 'floating-heart';
+                el.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+                el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            }
+
+            el.style.left = Math.random() * 90 + 'vw';
+            const duration = Math.random() * 5 + 7; // Geschwindigkeit
+            el.style.animationDuration = duration + 's';
+            
+            animContainer.appendChild(el);
+            setTimeout(() => el.remove(), duration * 1000);
+        }
+
+        // Intervalle für die Animationen
+        setInterval(() => createFloatingElement('heart'), 1200); // Alle 1.2 Sek ein Herz
+        setInterval(() => createFloatingElement('image'), 4500); // Alle 4.5 Sek ein Foto
+
+        // --- COUNTDOWN & FLUGZEUG ---
+        function update() {
+            const target = new Date('2026-03-27T00:35:00Z').getTime();
+            const start = new Date('2026-02-24T00:00:00Z').getTime();
+            const now = new Date().getTime();
+            const diff = target - now;
+
+            let pct = ((now - start) / (target - start)) * 100;
+            document.getElementById('plane').style.left = Math.min(Math.max(pct, 0), 100) + '%';
+
+            if (diff <= 0) {
+                document.getElementById('clock').innerHTML = "<span class='val'>¡Ya llegó!</span>";
+                return;
+            }
+
+            document.getElementById('d').innerText = Math.floor(diff / 86400000).toString().padStart(2,'0');
+            document.getElementById('h').innerText = Math.floor((diff % 86400000) / 3600000).toString().padStart(2,'0');
+            document.getElementById('m').innerText = Math.floor((diff % 3600000) / 60000).toString().padStart(2,'0');
+            document.getElementById('s').innerText = Math.floor((diff % 60000) / 1000).toString().padStart(2,'0');
+        }
+
+        // --- GRID ---
+        const dates = ["26.02.", "28.02.", "02.03.", "04.03.", "06.03.", "08.03.", "10.03.", "12.03.", "14.03.", "16.03.", "18.03.", "20.03.", "22.03.", "24.03.", "26.03."];
+        const grid = document.getElementById('grid');
+
+        dates.forEach((date, i) => {
+            const div = document.createElement('div');
+            div.className = 'door-container';
+            div.innerHTML = `
+                <div class="door" onclick="this.classList.toggle('open')">
+                    <div class="front">${date}</div>
+                    <div class="back"><img src="qr-code (${i+1}).png" alt="QR"></div>
+                </div>`;
+            grid.appendChild(div);
+        });
+
+        setInterval(update, 1000);
+        update();
+    </script>
+</body>
+</html>
